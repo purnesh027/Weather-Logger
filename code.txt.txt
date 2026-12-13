@@ -1,0 +1,71 @@
+
+#include <LiquidCrystal.h>
+
+// LCD: RS, E, D4, D5, D6, D7
+LiquidCrystal lcd(12, 11, 5, 4, 3, 2);
+
+// Sensor pins
+const int tempPin = A0;
+const int ldrPin = A1;
+
+unsigned long previousTime = 0;
+const unsigned long interval = 5000;
+
+int recordNumber = 0;
+
+void setup() {
+  Serial.begin(9600);
+
+  lcd.begin(16, 2);
+
+  lcd.print("WEATHER LOGGER");
+  lcd.setCursor(0, 1);
+  lcd.print("Initializing...");
+
+  delay(2000);
+  lcd.clear();
+
+  Serial.println("WEATHER DATA LOGGER");
+  Serial.println("------------------------------");
+  Serial.println("Record,Temperature(C),Light");
+}
+
+void loop() {
+
+  unsigned long currentTime = millis();
+
+  if (currentTime - previousTime >= interval) {
+
+    previousTime = currentTime;
+    recordNumber++;
+
+    // Read TMP36
+    int tempValue = analogRead(tempPin);
+
+    float voltage = tempValue * (5.0 / 1023.0);
+
+    float temperature = (voltage - 0.5) * 100.0;
+
+    // Read LDR
+    int lightValue = analogRead(ldrPin);
+
+    // LCD display
+    lcd.clear();
+    lcd.setCursor(0, 0);
+    lcd.print("Temp:");
+    lcd.print(temperature, 1);
+    lcd.print(" C");
+
+    lcd.setCursor(0, 1);
+    lcd.print("Light:");
+    lcd.print(lightValue);
+
+    // Serial Monitor logging
+    Serial.print(recordNumber);
+    Serial.print(",");
+    Serial.print(temperature, 1);
+    Serial.print(",");
+    Serial.println(lightValue);
+
+  }
+}
